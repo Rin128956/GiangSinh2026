@@ -1,0 +1,701 @@
+:root {
+  --bg-deep: #02040a;
+  --bg-mid: #060c1d;
+  --bg-horizon: #0e1a36;
+  --gold-bright: #ffe699;
+  --gold-warm: #f6bd60;
+  --gold-deep: #d48c2a;
+  --ice-white: #f8fbff;
+  --ice-blue: #bae6fd;
+  --crimson: #c83e4d;
+  --text-light: #eef4ff;
+  --text-muted: #b8c6e0;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 28%, var(--bg-horizon) 0%, var(--bg-mid) 48%, var(--bg-deep) 100%);
+  color: var(--text-light);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+#sceneCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  touch-action: none;
+}
+
+.ambient-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(186, 230, 253, 0.08) 0%, transparent 46%),
+    radial-gradient(circle at 50% 50%, transparent 55%, rgba(2, 5, 14, 0.55) 100%);
+}
+
+/* Top Controls */
+.top-controls {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  z-index: 20;
+  display: flex;
+  gap: 10px;
+}
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(8, 15, 34, 0.78);
+  color: var(--text-light);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pill-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(20, 32, 66, 0.82);
+  border-color: rgba(255, 230, 153, 0.45);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.pill-btn:active {
+  transform: translateY(0);
+}
+
+.pill-btn[aria-pressed='true'] {
+  border-color: rgba(255, 230, 153, 0.65);
+  color: var(--gold-bright);
+}
+
+.btn-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+/* Poetic Phase Narrative Caption & Interactive Wind Meter */
+.phase-caption-wrap {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.phase-caption {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(6, 11, 26, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(238, 244, 255, 0.94);
+  font-size: 0.88rem;
+  font-weight: 300;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.phase-caption.is-hidden {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.wind-meter {
+  width: min(240px, 66vw);
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(186, 230, 253, 0.2);
+  overflow: hidden;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.wind-meter[hidden] {
+  display: none;
+}
+
+.wind-meter-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #93c5fd 0%, #e0f2fe 55%, #ffe699 100%);
+  box-shadow: 0 0 12px rgba(186, 230, 253, 0.85);
+  transition: width 0.08s linear;
+}
+
+.auto-wind-btn {
+  pointer-events: auto;
+  border: none;
+  background: transparent;
+  color: rgba(186, 230, 253, 0.78);
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  padding: 2px 8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.2s ease, opacity 0.3s ease;
+}
+
+.auto-wind-btn:hover {
+  color: var(--gold-bright);
+}
+
+.auto-wind-btn[hidden] {
+  display: none;
+}
+
+/* Glowing Card Hotspot Mounted on the Tree */
+.tree-card-hotspot {
+  position: fixed;
+  left: 50%;
+  top: -120px;
+  transform: translate(-50%, -50%);
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: none;
+  background: transparent;
+  padding: 14px;
+  cursor: default;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+  will-change: left, top, transform;
+}
+
+.tree-card-hotspot[hidden] {
+  display: none;
+}
+
+.tree-card-hotspot.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tree-card-hotspot.is-at-star {
+  cursor: pointer;
+}
+
+.tree-card-hotspot .card-prompt {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+.tree-card-hotspot.is-at-star .card-prompt {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.tree-card-hotspot.is-at-star:hover .mini-card {
+  transform: translateY(-4px) scale(1.1) rotate(-2deg);
+  box-shadow:
+    0 0 28px rgba(255, 224, 130, 0.95),
+    0 0 60px rgba(246, 189, 96, 0.65),
+    inset 0 0 12px rgba(255, 255, 255, 0.8);
+}
+
+.tree-card-hotspot:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 6px;
+  border-radius: 16px;
+}
+
+.card-aura {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 94px;
+  height: 94px;
+  border-radius: 50%;
+  transform: translate(-50%, -58%);
+  background: radial-gradient(circle, rgba(255, 234, 167, 0.72) 0%, rgba(246, 189, 96, 0.26) 45%, transparent 72%);
+  pointer-events: none;
+  animation: auraPulse 2.6s ease-in-out infinite;
+}
+
+.card-aura-delay {
+  width: 122px;
+  height: 122px;
+  animation-delay: 1.3s;
+  opacity: 0.65;
+}
+
+.card-ribbon {
+  width: 2px;
+  height: 16px;
+  background: linear-gradient(to bottom, rgba(255, 230, 153, 0.2), var(--gold-bright));
+  margin-bottom: -1px;
+  box-shadow: 0 0 8px rgba(255, 230, 153, 0.8);
+}
+
+.mini-card {
+  position: relative;
+  width: 54px;
+  height: 40px;
+  border-radius: 7px;
+  background: linear-gradient(145deg, #fffdf7 0%, #ffeec2 52%, #f4c974 100%);
+  border: 1.5px solid rgba(255, 250, 230, 0.95);
+  box-shadow:
+    0 0 18px rgba(255, 224, 130, 0.88),
+    0 0 42px rgba(246, 189, 96, 0.55),
+    0 6px 14px rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: top center;
+  animation: gentleSwing 3.4s ease-in-out infinite;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.mini-card::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 4px;
+  border: 1px solid rgba(212, 140, 42, 0.45);
+}
+
+.mini-card-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.mini-card-star {
+  font-size: 0.72rem;
+  line-height: 1;
+  color: #b46914;
+}
+
+.mini-card-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5px;
+  align-items: center;
+}
+
+.mini-card-lines span {
+  display: block;
+  height: 1.5px;
+  border-radius: 2px;
+  background: rgba(162, 102, 24, 0.55);
+}
+
+.mini-card-lines span:first-child {
+  width: 24px;
+}
+
+.mini-card-lines span:last-child {
+  width: 16px;
+}
+
+.mini-card-wax {
+  position: absolute;
+  bottom: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ef6472, #a81c2b);
+  color: #fff6e5;
+  font-size: 0.62rem;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.card-prompt {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(7, 13, 30, 0.82);
+  border: 1px solid rgba(255, 230, 153, 0.65);
+  color: var(--gold-bright);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), 0 0 14px rgba(255, 224, 130, 0.28);
+  animation: promptFloat 2.2s ease-in-out infinite;
+}
+
+.sparkle-dot {
+  font-size: 0.7rem;
+}
+
+/* Modal & Luxury Greeting Card */
+.card-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.card-modal[hidden] {
+  display: none;
+}
+
+.card-modal.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 6, 18, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.greeting-card-stage {
+  position: relative;
+  z-index: 2;
+  width: min(560px, 94vw);
+  max-height: 92vh;
+  perspective: 1400px;
+}
+
+.greeting-card {
+  position: relative;
+  border-radius: 22px;
+  padding: 16px;
+  background:
+    radial-gradient(circle at top right, rgba(255, 222, 137, 0.16), transparent 52%),
+    radial-gradient(circle at bottom left, rgba(186, 230, 253, 0.1), transparent 55%),
+    linear-gradient(160deg, #101d3b 0%, #0a1328 55%, #070d1d 100%);
+  border: 1px solid rgba(255, 230, 153, 0.42);
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.72),
+    0 0 48px rgba(246, 189, 96, 0.22);
+  transform: rotateX(10deg) scale(0.88) translateY(20px);
+  opacity: 0;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+  overflow-y: auto;
+  max-height: 90vh;
+}
+
+.card-modal.is-open .greeting-card {
+  transform: rotateX(0deg) scale(1) translateY(0);
+  opacity: 1;
+}
+
+.card-border-ornament {
+  position: relative;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 230, 153, 0.28);
+  padding: 34px 30px 26px;
+  text-align: center;
+}
+
+.corner {
+  position: absolute;
+  font-size: 0.9rem;
+  color: rgba(255, 230, 153, 0.65);
+  pointer-events: none;
+}
+
+.corner-tl { top: 10px; left: 12px; }
+.corner-tr { top: 10px; right: 12px; }
+.corner-bl { bottom: 10px; left: 12px; }
+.corner-br { bottom: 10px; right: 12px; }
+
+.close-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-light);
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.close-btn:hover {
+  background: rgba(255, 230, 153, 0.16);
+  border-color: rgba(255, 230, 153, 0.55);
+  transform: rotate(90deg);
+}
+
+.card-header-emblem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.emblem-line {
+  width: 54px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(255, 230, 153, 0.7), transparent);
+}
+
+.emblem-star {
+  color: var(--gold-bright);
+  font-size: 1.15rem;
+  text-shadow: 0 0 12px rgba(255, 230, 153, 0.8);
+}
+
+.card-kicker {
+  margin: 0 0 4px;
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  color: rgba(255, 230, 153, 0.85);
+}
+
+.card-title {
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.12;
+  background: linear-gradient(135deg, #fffdf5 0%, #ffe699 55%, #f4a261 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.card-recipient {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.35rem;
+  color: var(--ice-blue);
+}
+
+.card-message {
+  margin: 0 auto 22px;
+  max-width: 44ch;
+  font-size: 0.98rem;
+  font-weight: 300;
+  line-height: 1.78;
+  color: rgba(238, 244, 255, 0.92);
+  white-space: pre-line;
+}
+
+.card-signature-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin: 0 auto 24px;
+  max-width: 42ch;
+  gap: 2px;
+}
+
+.signature-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.signature-name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.32rem;
+  color: var(--gold-bright);
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.card-action-btn {
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-family: var(--font-body);
+  font-size: 0.83rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.card-action-btn.primary {
+  border: 1px solid rgba(255, 236, 179, 0.75);
+  background: linear-gradient(135deg, #f6bd60 0%, #e09f3e 100%);
+  color: #1c1304;
+  box-shadow: 0 4px 16px rgba(246, 189, 96, 0.3);
+}
+
+.card-action-btn.primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 22px rgba(246, 189, 96, 0.48);
+}
+
+.card-action-btn.secondary {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-light);
+}
+
+.card-action-btn.secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 230, 153, 0.45);
+}
+
+/* Customizer Panel */
+.customizer-panel {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: left;
+  display: grid;
+  gap: 12px;
+}
+
+.customizer-panel[hidden] {
+  display: none;
+}
+
+.field-group {
+  display: grid;
+  gap: 5px;
+}
+
+.field-group label {
+  font-size: 0.78rem;
+  color: var(--gold-bright);
+}
+
+.field-group input,
+.field-group textarea {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(5, 10, 22, 0.72);
+  color: var(--text-light);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  padding: 9px 12px;
+  resize: vertical;
+}
+
+.field-group input:focus,
+.field-group textarea:focus {
+  outline: none;
+  border-color: rgba(255, 230, 153, 0.65);
+}
+
+.customizer-buttons {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.toast-message {
+  min-height: 1.2em;
+  margin: 12px 0 0;
+  font-size: 0.8rem;
+  color: var(--ice-blue);
+}
+
+@keyframes auraPulse {
+  0%, 100% {
+    transform: translate(-50%, -58%) scale(0.92);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate(-50%, -58%) scale(1.2);
+    opacity: 1;
+  }
+}
+
+@keyframes gentleSwing {
+  0%, 100% {
+    transform: rotate(-3.2deg);
+  }
+  50% {
+    transform: rotate(3.2deg);
+  }
+}
+
+@keyframes promptFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@media (max-width: 540px) {
+  .top-controls {
+    top: 12px;
+    right: 12px;
+  }
+
+  .pill-btn {
+    padding: 7px 12px;
+    font-size: 0.76rem;
+  }
+
+  .card-border-ornament {
+    padding: 28px 18px 22px;
+  }
+
+  .phase-caption-wrap {
+    bottom: 14px;
+    max-width: 94vw;
+  }
+
+  .phase-caption {
+    font-size: 0.8rem;
+    max-width: 92vw;
+    white-space: normal;
+    text-align: center;
+  }
+}
